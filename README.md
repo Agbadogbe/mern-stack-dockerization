@@ -1,8 +1,10 @@
-# 🛡️ SafeNote - Application de Gestion de Notes Dockerisée
+# SafeNote, gestion de notes conteneurisée
+
+[![CI](https://github.com/Agbadogbe/mern-stack-dockerization/actions/workflows/ci.yml/badge.svg)](https://github.com/Agbadogbe/mern-stack-dockerization/actions/workflows/ci.yml)
 
 **SafeNote** est une application web Fullstack (MERN) conçue selon le principe du **"Security by Design"**. Cette version a été entièrement **conteneurisée avec Docker** pour garantir un déploiement isolé, reproductible et sécurisé.
 
-## 🚀 Fonctionnalités & Sécurité Docker
+## Fonctionnalités & Sécurité Docker
 
 * **Architecture Multi-services** : Séparation stricte entre le Frontend (Nginx) et le Backend (Node.js).
 * **Isolation Réseau** : Les services communiquent via un réseau virtuel privé nommé `app-net`.
@@ -11,9 +13,9 @@
 * Utilisation d'images de base **Alpine Linux** pour minimiser la surface d'attaque.
 
 
-* **Protection Applicative** : Intégration de Helmet, Rate Limiting et sanitisation des entrées pour contrer les failles OWASP (XSS, Injection NoSQL).
+* **Protection Applicative** : Helmet, limitation des requêtes (dix échecs de connexion par quart d'heure), validation des entrées, et champs modifiables listés un par un côté serveur.
 
-## 🛠️ Stack Technique
+## Stack Technique
 
 * **Frontend** : React.js (servi par Nginx).
 * **Backend** : Node.js, Express.js.
@@ -22,7 +24,7 @@
 
 ---
 
-## ⚙️ Installation et Déploiement
+## Installation et Déploiement
 
 ### 1. Prérequis
 
@@ -33,13 +35,11 @@
 
 Le fichier `.env` doit être placé dans le dossier `server/` pour être lu par le conteneur backend :
 
-```env
-PORT=5000
-MONGO_URI=
-JWT_SECRET=
-NODE_ENV=
-
+```bash
+cp server/.env.example server/.env
 ```
+
+Renseigner ensuite `MONGO_URI` et `JWT_SECRET`.
 
 *Note : Le serveur écoute sur le port 5000 par défaut.*
 
@@ -59,7 +59,7 @@ docker compose up --build -d
 
 ---
 
-## 🏗️ Schéma de l'Architecture Docker
+## Schéma de l'Architecture Docker
 
 Voici la représentation visuelle des conteneurs, des réseaux et des flux de données de l'application :
 
@@ -82,7 +82,7 @@ Voici la représentation visuelle des conteneurs, des réseaux et des flux de do
                      |          RÉSEAU DOCKER (app-net)      |
                      +---------------------------------------+
                                        |
-                                       | (Requêtes API vers http://server:5000)
+                                       | (MONGO_URI, depuis le conteneur server)
                                        v
                              +----------------------------+
                              |     BASE DE DONNÉES        |
@@ -93,13 +93,23 @@ Voici la représentation visuelle des conteneurs, des réseaux et des flux de do
 
 ```
 
-## 🛡️ Choix Techniques Principaux
+## Choix Techniques Principaux
 
 1. **Multi-stage Build** : Le frontend est compilé puis transféré dans une image Nginx légère, optimisant la sécurité et le poids.
-2. **Gestion des Secrets** : Les identifiants MongoDB et clés JWT sont injectés via `env_file`, évitant ainsi de stocker des données sensibles dans les images.
-3. **Communication** : L'instance Axios du client est configurée pour pointer dynamiquement vers l'API exposée sur le port 5000.
+2. **Gestion des Secrets** : Les identifiants MongoDB et la clé JWT sont injectés via `env_file`, et `.dockerignore` tient le fichier `.env` hors des images.
+3. **Communication** : Le navigateur appelle l'API sur `http://localhost:5000`, adresse fixée dans `client/src/utils/axios.js`.
 
-## 👥 Auteurs
+## Tests
+
+```bash
+cd server
+npm ci
+npm test
+```
+
+8 tests couvrent l'inscription, la connexion, le blocage après dix échecs et le cloisonnement des notes. Ils utilisent un MongoDB en mémoire, téléchargé au premier lancement.
+
+## Auteur
 
 Projet réalisé par **KAKPO Imhotep**.
 
