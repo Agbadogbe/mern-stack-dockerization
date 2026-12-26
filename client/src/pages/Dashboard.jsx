@@ -42,11 +42,8 @@ const Dashboard = () => {
     e.preventDefault();
     try {
       if (editingId) {
-        // Mode Simulation Édition (Supprime + Crée)
-        await axios.delete(`/notes/${editingId}`);
-        const res = await axios.post('/notes', formData);
-        // On remet la note à jour dans la liste locale sans recharger
-        setNotes([res.data, ...notes.filter(n => n._id !== editingId)]);
+        const res = await axios.put(`/notes/${editingId}`, formData);
+        setNotes(notes.map(n => (n._id === editingId ? res.data : n)));
         setEditingId(null);
       } else {
         // Mode Création

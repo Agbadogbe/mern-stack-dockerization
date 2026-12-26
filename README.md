@@ -106,7 +106,7 @@ cd server && npm ci && npm test
 cd client && npm ci && npm test
 ```
 
-8 tests de l'API couvrent l'inscription, la connexion, le blocage après dix échecs et le cloisonnement des notes. Ils utilisent un MongoDB en mémoire, téléchargé au premier lancement. Deux tests d'interface vérifient les pages réservées aux comptes connectés et aux administrateurs.
+8 tests de l'API couvrent l'inscription, la connexion, le blocage après dix échecs et le cloisonnement des notes. Ils utilisent un MongoDB en mémoire, téléchargé au premier lancement. Quatre tests d'interface vérifient les pages réservées et la modification d'une note.
 
 ## Auteur
 
