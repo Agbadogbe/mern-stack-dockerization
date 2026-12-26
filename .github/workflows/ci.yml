@@ -48,4 +48,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: docker build ./server
-      - run: docker build ./client
+      - run: docker build -t safenote-client ./client
+      - name: Recharger une page de l'interface
+        run: |
+          docker run -d --name client -p 3000:80 safenote-client
+          curl --fail --silent --show-error --retry 10 --retry-delay 1 --retry-all-errors http://localhost:3000/dashboard | grep 'id="root"'
