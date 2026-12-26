@@ -25,6 +25,23 @@ jobs:
       - run: npm ci
       - run: npm test
 
+  client:
+    name: Interface (test + compilation)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
   images:
     name: Images Docker
     runs-on: ubuntu-latest
