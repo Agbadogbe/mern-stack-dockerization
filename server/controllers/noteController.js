@@ -1,5 +1,8 @@
 import Note from '../models/Note.js';
 
+// Seuls ces champs viennent du client : ni le propriétaire ni les dates ne se modifient.
+const EDITABLE = ['title', 'content', 'category'];
+
 export const getNotes = async (req, res) => {
   try {
     const notes = await Note.find({ user: req.user.id }).sort({ createdAt: -1 });
@@ -36,7 +39,12 @@ export const updateNote = async (req, res) => {
     if (!note) return res.status(404).json({ msg: 'Note non trouvée' });
     if (note.user.toString() !== req.user.id) return res.status(401).json({ msg: 'Non autorisé' });
     
-    note = await Note.findByIdAndUpdate(req.params.id, { $set: req.body }, { new: true });
-    res.json(note);
-  } catch (err) { res.status(500).send('Erreur Serveur'); }
+    for (const field of EDITABLE) {
+      if (req.body[field] !== undefined) note[field] = req.body[field];
+    }
+    res.json(await note.save());
+  } catch (err) {
+    if (err.name === 'ValidationError') return res.status(400).json({ msg: err.message });
+    res.status(500).send('Erreur Serveur');
+  }
 };

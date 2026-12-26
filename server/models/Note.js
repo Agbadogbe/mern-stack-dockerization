@@ -9,9 +9,8 @@ const NoteSchema = new mongoose.Schema({
   updatedAt: { type: Date }
 });
 
-NoteSchema.pre('save', function(next) {
+NoteSchema.pre('save', function() {
   this.updatedAt = Date.now();
-  next();
 });
 
 export default mongoose.model('Note', NoteSchema);

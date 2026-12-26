@@ -59,6 +59,9 @@ export const register = async (req, res) => {
     sendTokenResponse(user, res);
 
   } catch (err) {
+    // Nom ou e-mail déjà pris (index unique MongoDB)
+    if (err.code === 11000) return res.status(400).json({ msg: 'Cet utilisateur existe déjà' });
+    if (err.name === 'ValidationError') return res.status(400).json({ msg: err.message });
     console.error(err.message);
     res.status(500).send('Erreur serveur');
   }
