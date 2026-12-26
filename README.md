@@ -17,7 +17,7 @@
 
 ## Stack Technique
 
-* **Frontend** : React.js (servi par Nginx).
+* **Frontend** : React.js, compilé avec Vite et servi par Nginx.
 * **Backend** : Node.js, Express.js.
 * **Base de Données** : MongoDB Atlas (Cloud).
 * **Conteneurisation** : Docker & Docker Compose.
@@ -102,12 +102,11 @@ Voici la représentation visuelle des conteneurs, des réseaux et des flux de do
 ## Tests
 
 ```bash
-cd server
-npm ci
-npm test
+cd server && npm ci && npm test
+cd client && npm ci && npm test
 ```
 
-8 tests couvrent l'inscription, la connexion, le blocage après dix échecs et le cloisonnement des notes. Ils utilisent un MongoDB en mémoire, téléchargé au premier lancement.
+8 tests de l'API couvrent l'inscription, la connexion, le blocage après dix échecs et le cloisonnement des notes. Ils utilisent un MongoDB en mémoire, téléchargé au premier lancement. Deux tests d'interface vérifient les pages réservées aux comptes connectés et aux administrateurs.
 
 ## Auteur
 
